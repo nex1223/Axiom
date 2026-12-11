@@ -4,6 +4,9 @@ Status (11 Dec 2026): **plan approved; app built, deployed (development + produc
 the demo site and working live; installation link created; docs done.** The teammate now does the
 second-site install test, the video, the YouTube upload and the Devpost form
 (`docs/TEAMMATE_CHECKLIST.md`). Code side: only small fixes from his test results.
+First second-site result (11 Dec 2026): on a free Jira site without Rovo, the installation link,
+the empty state, Load sample data and the Redis conflict all work. The Rovo steps still need a
+Forge demo site.
 Order of work (from the playbook): rules sheet → idea scoring → scope and time plan → approval → code.
 
 ---

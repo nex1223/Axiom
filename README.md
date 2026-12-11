@@ -54,7 +54,7 @@ decisions specifically.
 
 | Requirement | Feature | Where to see it |
 |---|---|---|
-| Genuine and working when tested | Deployed to Forge development and production, installed in Jira on a Forge demo site with Rovo. Checked live: the Redis work item shows "Conflicts: ADR-001", and Ask Axiom returns the agent's answer in the designed format. | [docs/INSTALL.md](docs/INSTALL.md) steps 3-4, video 0:50-2:00 |
+| Genuine and working when tested | Deployed to Forge development and production, installed in Jira on a Forge demo site with Rovo. Checked live: the Redis work item shows "Conflicts: ADR-001", and Ask Axiom returns the agent's answer in the designed format. Also installed from the installation link on a second, separate Jira site (free plan, no Rovo): the empty state, Load sample data and the Redis conflict work there too. | [docs/INSTALL.md](docs/INSTALL.md) steps 3-4, video 0:50-2:00 |
 | Non-trivial | Parser for ADR pages in Confluence storage format (headings, tables, "Status: Accepted" lines, numbered headings) written as a single left-to-right scan; retrieval that explains every match; abstain rule | `src/core/parseDecisionPage.js`, `src/core/findRelatedDecisions.js`, `src/core/preliminaryVerdict.js` |
 | Not a shallow wrapper | The AI is one step of five. Retrieval and a preliminary verdict run without AI. The Rovo agent works through our actions, and every write it makes is checked: only declared inputs are kept, the issue key comes from the platform context, and decision ids it invents are refused. | `src/actions/index.js`, `src/core/validate.js`, `src/core/present.js` |
 | Not a single hardcoded demo path | Works on any work item; 10 sample ADRs and 20 sample issues with expected verdicts; an evaluation script over all 20 | `src/sample-data/`, `scripts/eval.js`, [docs/INSTALL.md](docs/INSTALL.md) step 5 |
@@ -251,8 +251,6 @@ CLI, which needs Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`, then run `forge lo
 
 ## Known limitations
 
-- **Not yet verified:** installing from the installation link on a second site (a teammate is
-  testing this).
 - **Not yet verified:** "Import from Confluence" from a Jira-only installation. It may need Axiom
   installed in Confluence too. The button only appears while no decisions are recorded.
 - **Not yet measured:** the Rovo agent's score on the 20 sample cases, next to the baseline.
@@ -266,8 +264,8 @@ CLI, which needs Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`, then run `forge lo
 
 ## What's next
 
-- [ ] Check the installation link on a second site, and the Confluence import on a Jira-only
-      install
+- [x] Check the installation link on a second site (done 11 Dec 2026, on a free Jira site)
+- [ ] Check the Confluence import on a Jira-only install
 - [ ] Measure the Rovo agent on the 20 sample cases and publish it next to the baseline
 - [ ] Expose `find_decisions` and `check_proposal` as MCP tools (`rovo:mcp`, drafted and commented
       out in `manifest.yml`) so coding agents can ask "did the team already decide this?" before

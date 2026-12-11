@@ -68,7 +68,8 @@ Axiom sends no data outside Atlassian. Details: our
    - **Summary:** `Move session storage to Redis`
    - **Description:** `Logins feel slow. Let's move user sessions from Postgres to Redis.`
 2. Open the new work item, then **Apps → Axiom decisions**.
-3. **What you should see** (we checked this on our demo site):
+3. **What you should see** (we checked this on our demo site, and on a second site installed
+   from the installation link):
    - An amber message starting **"Conflicts: ADR-001 ..."** with the reason
      *The issue proposes "Redis", which ADR-001 rejected.*
    - Under it, the label **"Preliminary check: word matching, no AI"**. This first answer needs

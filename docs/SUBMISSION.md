@@ -212,7 +212,8 @@ Atlassian.
 
 ## Before pressing submit
 
-- [ ] Installation link pasted, and tested on a second site
+- [x] Installation link tested on a second site (11 Dec 2026)
+- [ ] Installation link pasted
 - [ ] Video public on YouTube, under 5 minutes, link checked while logged out
 - [ ] Category "Apps for Software Teams" and bonus "Best Agents (Rovo)" selected
 - [ ] Repo public; README links and TODOs filled in
