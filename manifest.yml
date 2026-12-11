@@ -1,0 +1,190 @@
+# Axiom: Forge app manifest. DRAFT: written from the Forge docs, not yet deployed or linted.
+# Run `forge lint` once the Forge CLI is installed; it checks this file against the real schema.
+#
+# Pieces:
+#   jira:issuePanel  the "Axiom decisions" panel on every Jira issue (UI Kit, src/frontend)
+#   rovo:agent       the "Axiom" agent in Rovo chat, with the prompt in src/agent/prompt.txt
+#   action           four actions the agent can call (handlers in src/actions)
+#   function         the Forge functions behind the panel and the actions (exported by src/index.js)
+
+modules:
+  jira:issuePanel:
+    - key: axiom-issue-panel
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Axiom decisions
+      # TODO: replace with our own icon (a resource path) before the video.
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  rovo:agent:
+    - key: axiom-agent
+      name: Axiom
+      description: Checks Jira issues and proposals against your team's recorded decisions (ADRs) and shows the decision, its reason, its source and who to ask.
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - Check this issue against our decisions
+        - What did we decide about session storage?
+        - Record a new decision
+      actions:
+        - find_decisions
+        - check_proposal
+        - save_decision
+        - record_verdict
+
+  action:
+    - key: find_decisions
+      name: Find decisions
+      function: find-decisions
+      actionVerb: GET
+      description: |
+        Search the team's recorded decisions (ADRs) by topic. Returns up to 5 decisions with their
+        id, statement, reason, rejected options, owner, status and source link.
+      inputs:
+        query:
+          title: Topic
+          type: string
+          required: true
+          description: "A few words describing the topic, for example 'session storage' or 'public API style'"
+
+    - key: check_proposal
+      name: Check a proposal
+      function: check-proposal
+      actionVerb: GET
+      description: |
+        Check a proposal or a Jira issue against the recorded decisions. Returns the related
+        decisions and a word-matching preliminary verdict. Use this before giving any verdict.
+      inputs:
+        proposal:
+          title: Proposal text
+          type: string
+          required: true
+          description: "The proposal to check. For a Jira issue, its summary and description"
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: "The Jira issue the proposal comes from, for example 'AX-101', if there is one"
+
+    - key: save_decision
+      name: Save a decision
+      function: save-decision
+      actionVerb: CREATE
+      description: |
+        Record a new team decision that the user stated in the conversation. Only use this when the
+        user explicitly asks to record a decision and has confirmed the wording.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: "Short title, for example 'Logs are structured JSON'"
+        statement:
+          title: Decision statement
+          type: string
+          required: true
+          description: "What was decided, in one sentence"
+        reason:
+          title: Reason
+          type: string
+          required: true
+          description: "Why it was decided, in one or two sentences"
+        rejectedOptions:
+          title: Rejected options
+          type: string
+          required: false
+          description: "Options that were considered and rejected, separated by commas"
+        owner:
+          title: Owner
+          type: string
+          required: false
+          description: "The role to ask about this decision, for example 'Platform lead'"
+        components:
+          title: Components
+          type: string
+          required: false
+          description: "Jira components this decision applies to, separated by commas"
+
+    - key: record_verdict
+      name: Record a verdict
+      function: record-verdict
+      actionVerb: CREATE
+      description: |
+        Save your verdict for a Jira issue so the Axiom issue panel shows it. Call this after
+        check_proposal, once you have decided.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: "The Jira issue the verdict is about, for example 'AX-101'"
+        verdict:
+          title: Verdict
+          type: string
+          required: true
+          description: "Exactly one of: conflicts, consistent, not_enough_evidence"
+        decisionId:
+          title: Decision id
+          type: string
+          required: false
+          description: "Id of the decision the verdict is about, for example 'ADR-001'. Required for conflicts. Leave empty for not_enough_evidence"
+        reason:
+          title: Reason
+          type: string
+          required: true
+          description: "One or two sentences explaining the verdict, quoting the decision"
+
+  function:
+    - key: panel-resolver
+      handler: index.panelResolver
+    - key: find-decisions
+      handler: index.findDecisions
+    - key: check-proposal
+      handler: index.checkProposal
+    - key: save-decision
+      handler: index.saveDecision
+    - key: record-verdict
+      handler: index.recordVerdict
+
+  # NICE #1 (after the MUST path works from the install link): expose the same actions as MCP tools.
+  # Needs the app.rovo block below as well (required for rovo:mcp from 5 Jan 2027), and a site
+  # admin must switch the tools on per site. Uncomment both blocks together.
+  # rovo:mcp:
+  #   - key: axiom-mcp
+  #     name: Axiom decisions
+  #     tools:
+  #       - find_decisions
+  #       - check_proposal
+
+resources:
+  - key: panel
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: src/agent
+
+permissions:
+  scopes:
+    - storage:app # Forge Key-Value Store (decisions and verdicts)
+    - read:jira-work # read the issue's summary, description, components and labels
+    - read:page:confluence # Confluence v2: pages for a label, with their body
+    - read:label:confluence # Confluence v2: find the ids of the "adr" / "decision" labels
+
+app:
+  # PLACEHOLDER. `forge register` replaces this with the real app id. Do not invent one.
+  id: ari:cloud:ecosystem::app/REPLACE-ME-RUN-FORGE-REGISTER
+  runtime:
+    name: nodejs24.x
+  # Jira is where the panel lives (required); Confluence is where ADR pages live (optional).
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  # rovo:
+  #   tag: axiom
+  #   description: Checks Jira issues and proposals against the team's recorded decisions
+  #   keywords:
+  #     - decisions
+  #     - adr
+  #     - architecture
