@@ -1,5 +1,5 @@
-# Axiom: Forge app manifest. DRAFT: written from the Forge docs, not yet deployed or linted.
-# Run `forge lint` once the Forge CLI is installed; it checks this file against the real schema.
+# Axiom: Forge app manifest. Deployed to the Forge development and production environments and
+# installed in Jira (11 Dec 2026). `forge lint` reports no issues. Run it again after every change.
 #
 # Pieces:
 #   jira:issuePanel  the "Axiom decisions" panel on every Jira issue (UI Kit, src/frontend)

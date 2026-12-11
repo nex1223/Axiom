@@ -1,6 +1,8 @@
 # AXIOM · Codegeist 2026 master plan
 
-Status: **draft, waiting for approval. No code yet.**
+Status (11 Dec 2026): **plan approved; app built, deployed (development + production), installed on
+the demo site and working live; installation link created.** Next: second-site install test, video,
+Devpost form.
 Order of work (from the playbook): rules sheet → idea scoring → scope and time plan → approval → code.
 
 ---
