@@ -1,0 +1,28 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+credentials.json
+*.db
+*.sqlite*
+node_modules/
+.venv/
+
+# Forge and Node build/debug output
+.forge/
+dist/
+build/
+coverage/
+*.log
+npm-debug.log*
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local agent settings (may hold machine paths)
+.claude/settings.local.json
