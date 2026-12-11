@@ -9,6 +9,7 @@
 import {
   findRelatedDecisions, preliminaryVerdict, presentCandidate,
   validateVerdict, validateDecisionInput, resolveIssueKey,
+  pickInputs, VERDICT_INPUTS, DECISION_INPUTS,
 } from '../core/index.js';
 import { listDecisions, getDecision, saveDecision as storeDecision, saveVerdict } from '../storage.js';
 import { fetchIssue } from '../atlassian.js';
@@ -16,10 +17,11 @@ import { fetchIssue } from '../atlassian.js';
 const EMPTY_NOTE = 'No decisions are recorded yet. An admin can import ADR pages or load sample data from the Axiom panel on any Jira issue.';
 const MAX_TEXT = 5000;
 
-// Separates the platform's context object from the agent's inputs.
-function split(payload) {
-  const { context: platform = {}, ...inputs } = payload || {};
-  return { inputs, platform };
+// Separates the platform's context from the agent's inputs. Rovo also adds fields of its own
+// (for example "orgId"), so only the inputs this action declares in manifest.yml are kept.
+function split(payload, keys) {
+  const platform = payload?.context || {};
+  return { inputs: pickInputs(payload, keys), platform };
 }
 
 function text(value) {
@@ -34,7 +36,7 @@ function contextIssueKey(platform) {
 
 // find_decisions: { query }
 export async function findDecisions(payload) {
-  const { inputs } = split(payload);
+  const { inputs } = split(payload, ['query']);
   const query = text(inputs.query);
   if (!query.trim()) return { decisions: [], errors: ['query is required'] };
 
@@ -50,7 +52,7 @@ export async function findDecisions(payload) {
 
 // check_proposal: { proposal, issueKey? }
 export async function checkProposal(payload) {
-  const { inputs, platform } = split(payload);
+  const { inputs, platform } = split(payload, ['proposal', 'issueKey']);
   const proposal = text(inputs.proposal);
   if (!proposal.trim()) return { errors: ['proposal is required'] };
 
@@ -80,7 +82,7 @@ export async function checkProposal(payload) {
 
 // save_decision: { title, statement, reason, rejectedOptions?, owner?, components? }
 export async function saveDecision(payload) {
-  const { inputs } = split(payload);
+  const { inputs } = split(payload, DECISION_INPUTS);
   const check = validateDecisionInput(inputs);
   if (!check.ok) return { saved: false, errors: check.errors };
 
@@ -94,7 +96,7 @@ export async function saveDecision(payload) {
 
 // record_verdict: { issueKey, verdict, decisionId?, reason }
 export async function recordVerdict(payload) {
-  const { inputs, platform } = split(payload);
+  const { inputs, platform } = split(payload, VERDICT_INPUTS);
   const key = resolveIssueKey(inputs.issueKey, contextIssueKey(platform));
   if (!key.ok) return { saved: false, errors: [key.error] };
 

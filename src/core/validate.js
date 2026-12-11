@@ -6,6 +6,19 @@ import { cleanText, splitList, normaliseList } from './text.js';
 
 export const VERDICTS = ['conflicts', 'consistent', 'not_enough_evidence'];
 
+// The inputs each action declares in manifest.yml.
+export const VERDICT_INPUTS = ['issueKey', 'verdict', 'decisionId', 'reason'];
+export const DECISION_INPUTS = ['title', 'statement', 'reason', 'rejectedOptions', 'owner', 'components'];
+
+// Rovo adds its own fields to an action payload (for example "context" and "orgId").
+// Keep only the inputs the action declares; the strict checks below then judge those.
+export function pickInputs(payload, keys) {
+  const out = {};
+  if (!isPlainObject(payload)) return out;
+  for (const k of keys) if (Object.hasOwn(payload, k)) out[k] = payload[k];
+  return out;
+}
+
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]{0,19}-[1-9][0-9]{0,9}$/;
 const DECISION_ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
 const MAX_REASON = 1000;

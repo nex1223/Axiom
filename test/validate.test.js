@@ -1,8 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateVerdict, validateDecisionInput } from '../src/core/index.js';
+import {
+  validateVerdict, validateDecisionInput, pickInputs, VERDICT_INPUTS, DECISION_INPUTS,
+} from '../src/core/index.js';
 
 const good = { issueKey: 'AX-101', verdict: 'conflicts', decisionId: 'ADR-001', reason: 'Proposes Redis, which ADR-001 rejected.' };
+
+test('pickInputs drops the fields Rovo adds (context, orgId) and keeps declared inputs', () => {
+  // Shape seen live on 11 Dec 2026: Rovo sent "orgId" next to the inputs and the strict check refused it.
+  const rovoPayload = { ...good, context: { jira: { issueKey: 'AX-101' } }, orgId: 'org-123', somethingNew: 1 };
+  const inputs = pickInputs(rovoPayload, VERDICT_INPUTS);
+  assert.deepEqual(Object.keys(inputs).sort(), ['decisionId', 'issueKey', 'reason', 'verdict']);
+  assert.equal(validateVerdict(inputs).ok, true);
+  assert.deepEqual(pickInputs({ title: 'x', orgId: 'o' }, DECISION_INPUTS), { title: 'x' });
+  assert.deepEqual(pickInputs(null, VERDICT_INPUTS), {});
+});
 
 test('accepts a well-formed verdict and trims it', () => {
   const r = validateVerdict({ ...good, issueKey: ' AX-101 ', reason: '  Proposes   Redis. ' });
