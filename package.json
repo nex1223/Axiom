@@ -1,0 +1,24 @@
+{
+  "name": "axiom-codegeist",
+  "version": "0.1.0",
+  "description": "Axiom: checks Jira issues against the team's recorded decisions (ADR pages in Confluence).",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "eval": "node scripts/eval.js",
+    "lint": "node scripts/lint.js"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}

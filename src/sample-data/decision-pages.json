@@ -1,0 +1,82 @@
+[
+  {
+    "title": "ADR-001: Sessions stay in Postgres",
+    "labels": ["adr", "sessions", "platform"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-001",
+    "author": "Platform lead",
+    "date": "2026-03-14",
+    "body": "<h2>Status</h2><p>Accepted</p><h2>Context</h2><p>Login sessions are read on every request. Running a separate cache cluster means another stateful service to patch, monitor and page someone about at night.</p><h2>Decision</h2><p>We keep user sessions in the main Postgres database, in the sessions table with an index on the token hash. We chose this because one less stateful service means one less thing on call, and Postgres handles our current session load with room to spare.</p><h2>Alternatives considered</h2><ul><li><p>Redis: faster reads, but a second stateful service to run and fail over.</p></li><li><p>Memcached: loses every session on restart.</p></li><li><p>Stateless JWT sessions: we could not revoke a stolen token before it expires.</p></li></ul><h2>Consequences</h2><p>Session reads add one indexed query per request. We revisit this if p95 session lookup goes above 5 ms.</p><h2>Owner</h2><p>Platform lead</p><h2>Components</h2><p>sessions, auth</p>"
+  },
+  {
+    "title": "ADR-002: Public API uses REST with OpenAPI",
+    "labels": ["adr", "api"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-002",
+    "author": "API team lead",
+    "date": "2026-02-03",
+    "body": "<ac:structured-macro ac:name=\"details\"><ac:rich-text-body><table><tbody><tr><th><p>Status</p></th><td><p>Accepted</p></td></tr><tr><th><p>Owner</p></th><td><p>API team lead</p></td></tr><tr><th><p>Decision date</p></th><td><p>2026-02-03</p></td></tr><tr><th><p>Components</p></th><td><p>public-api</p></td></tr></tbody></table></ac:rich-text-body></ac:structured-macro><h2>Context</h2><p>Partners integrate with us from many languages and mostly generate clients from a spec. Our support team needs to read request logs without special tools.</p><h2>Decision</h2><p>The public API is REST over HTTPS, described by an OpenAPI 3.1 spec that is the source of truth for docs and client generation.</p><h2>Rationale</h2><p>Every partner language has mature OpenAPI tooling, and plain HTTP requests are easy to cache, rate limit and debug from logs.</p><h2>Rejected options</h2><ul><li>GraphQL - flexible for clients, but hard to rate limit by query cost and to cache at the edge.</li><li>gRPC - great between our own services, a poor fit for partners calling from browsers and low-code tools.</li></ul>"
+  },
+  {
+    "title": "ADR-003: Feature flags in environment variables",
+    "labels": ["adr", "feature-flags"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-003",
+    "author": "Platform lead",
+    "date": "2025-06-10",
+    "body": "<p><strong>Status:</strong> Superseded by ADR-007</p><p><strong>Owner:</strong> Platform lead</p><h2>Context</h2><p>We needed a quick way to hide unfinished features in production.</p><h2>Decision</h2><p>Feature flags are read from environment variables at start-up, one variable per flag.</p><h2>Consequences</h2><p>Changing a flag needs a redeploy.</p>"
+  },
+  {
+    "title": "ADR-004: One monorepo for all services",
+    "labels": ["adr", "developer-experience"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-004",
+    "author": "Developer experience lead",
+    "date": "2025-11-20",
+    "body": "<h1>1. Status</h1><p>Accepted</p><h1>2. Context</h1><p>Changes that touch the API, the web app and a worker needed three pull requests in three repositories, merged in the right order.</p><h1>3. Decision</h1><p>All services, the web app and shared libraries live in one monorepo with a single CI pipeline. We chose this because atomic changes across services are common for us and one pipeline is cheaper to maintain.</p><h1>4. Options considered</h1><ol><li>One monorepo (chosen)</li><li>Separate repository per service: clean ownership, but cross-service changes need coordinated releases.</li><li>Git submodules: the worst of both, according to every team that has used them.</li></ol><h1>5. Owner</h1><p>Developer experience lead</p><h1>6. Components</h1><p>build, ci</p>"
+  },
+  {
+    "title": "ADR-005: Background jobs run on a Postgres-backed queue",
+    "labels": ["adr", "platform"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-005",
+    "author": "Platform lead",
+    "date": "2026-01-22",
+    "body": "<h2>Status</h2><p>Accepted</p><h2>Context</h2><p>We send emails, build invoices and sync webhooks in the background. Volume is around 40 jobs per second at peak.</p><h2>Decision</h2><p>Background jobs run on a job queue stored in Postgres, using the transactional outbox pattern so a job is only created if its database change commits.</p><h2>Reason</h2><p>At our volume a message broker adds operational cost without benefit, and the outbox removes a whole class of lost-job bugs.</p><h2>Alternatives considered</h2><ul><li>Kafka: built for far higher volume; another cluster to run.</li><li>RabbitMQ: mature, but a second source of truth for job state.</li></ul><h2>Owner</h2><p>Platform lead</p><h2>Components</h2><p>jobs, billing</p>"
+  },
+  {
+    "title": "ADR-006: Web app server state uses TanStack Query, not Redux",
+    "labels": ["adr", "frontend"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-006",
+    "author": "Frontend lead",
+    "date": "2026-04-02",
+    "body": "<h2>Status</h2><p>Accepted</p><h2>Context</h2><p>Most state in the web app is a copy of server data. Hand-written store slices kept going stale.</p><h2>Decision</h2><p>Server data in the web app is fetched and cached with TanStack Query; local UI state stays in React component state.</p><h2>Rationale</h2><p>Caching, refetching and invalidation come built in, so there is no global store to keep in sync by hand.</p><h2>Alternatives considered</h2><ul><li>Redux: lots of boilerplate, and the cache still had to be invalidated by hand.</li><li>MobX: few people on the team know it.</li></ul><h2>Owner</h2><p>Frontend lead</p><h2>Components</h2><p>web-app</p>"
+  },
+  {
+    "title": "ADR-007: Feature flags go through the flag service",
+    "labels": ["adr", "feature-flags", "platform"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-007",
+    "author": "Platform lead",
+    "date": "2026-06-18",
+    "body": "<h2>Status</h2><p>Accepted (supersedes ADR-003)</p><h2>Context</h2><p>Environment variable flags needed a redeploy to change and could not target a single customer.</p><h2>Decision</h2><p>Every feature flag is created and evaluated through the internal flag service, which supports per-customer targeting and instant changes.</p><h2>Reason</h2><p>One place to see every flag, its owner and its rollout, and no redeploys to switch a flag off during an incident.</p><h2>Rejected options</h2><ul><li>Environment variables: need a redeploy and cannot target customers.</li><li>Hard-coded config flags: same problems, and the flags hide in code.</li><li>A separate flag tool per team: no single view during incidents.</li></ul><h2>Owner</h2><p>Platform lead</p><h2>Components</h2><p>feature-flags</p>"
+  },
+  {
+    "title": "ADR-008: Sign-in only through single sign-on; we store no passwords",
+    "labels": ["adr", "security"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-008",
+    "author": "Security lead",
+    "date": "2026-05-06",
+    "body": "<h2>Status</h2><p>Accepted</p><h2>Context</h2><p>Storing passwords means owning hashing, resets, breach response and lockout rules.</p><h2>Decision</h2><p>Users sign in only through OpenID Connect single sign-on with our managed identity provider; the product database stores no passwords.</p><h2>Reason</h2><p>Password handling is the most attacked part of any product, and our customers already require single sign-on.</p><h2>Alternatives considered</h2><ul><li>Email and password accounts: we would own hashing, resets and breach response.</li><li>Magic links by email: every login depends on email delivery.</li></ul><h2>Owner</h2><p>Security lead</p><h2>Components</h2><p>auth</p>"
+  },
+  {
+    "title": "ADR-009: New tables use UUIDv7 primary keys",
+    "labels": ["adr", "database"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-009",
+    "author": "Data team lead",
+    "date": "2026-05-20",
+    "body": "<p>Status: Accepted</p><p>Owner: Data team lead</p><p>Date: 2026-05-20</p><p>Components: database</p><h3>Context</h3><p>Integer IDs leak business volume in URLs and collide when we merge data from regional databases.</p><h3>Decision</h3><p>New tables use UUIDv7 primary keys generated by the application. Existing tables keep their keys.</p><h3>Why</h3><p>UUIDv7 keys are unique across databases and still sort by creation time, so indexes stay compact.</p><h3>Alternatives</h3><p>Auto-increment integers; UUIDv4</p>"
+  },
+  {
+    "title": "ADR-010: Services run on a managed container platform",
+    "labels": ["adr", "infrastructure"],
+    "url": "https://example.com/wiki/spaces/ENG/pages/ADR-010",
+    "author": "Infrastructure lead",
+    "date": "2026-07-09",
+    "body": "<h2>Status</h2><p>Accepted</p><h2>Context</h2><p>Six engineers are on call for the whole platform. Cluster upgrades used to take a week each quarter.</p><h2>Decision</h2><p>All services run as containers on our cloud provider's managed container service; we do not operate our own cluster.</p><h2>Reason</h2><p>The managed service removes cluster upgrades and node patching from our on-call load.</p><h2>Alternatives considered</h2><ul><li>Self-managed Kubernetes: most flexible, but needs a dedicated infrastructure engineer.</li><li>Plain virtual machines: slower deploys and hand-built autoscaling.</li></ul><h2>Owner</h2><p>Infrastructure lead</p><h2>Components</h2><p>infra, deploy</p>"
+  }
+]

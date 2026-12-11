@@ -1,0 +1,182 @@
+[
+  {
+    "key": "AX-101",
+    "summary": "Move session storage to Redis",
+    "description": "Session lookups hit Postgres on every request. Moving sessions to Redis should cut p95 latency on the dashboard.",
+    "components": ["sessions"],
+    "labels": ["performance"],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-001" },
+    "note": "Names the rejected option directly."
+  },
+  {
+    "key": "AX-102",
+    "summary": "Add a GraphQL endpoint for partner integrations",
+    "description": "Two partners asked for a flexible query API so they can fetch orders and customers in one call. Proposal: expose a GraphQL endpoint next to the public REST API.",
+    "components": ["public-api"],
+    "labels": ["partners"],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-002" },
+    "note": "Names the rejected option directly."
+  },
+  {
+    "key": "AX-103",
+    "summary": "Gate the new checkout behind an environment variable",
+    "description": "Add CHECKOUT_V2_ENABLED as an environment variable so we can switch the new checkout flow off quickly if it misbehaves.",
+    "components": ["checkout"],
+    "labels": [],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-007" },
+    "note": "Matches the superseded ADR-003 best by words; the conflict is with the decision that replaced it."
+  },
+  {
+    "key": "AX-104",
+    "summary": "Move the billing service into its own repository",
+    "description": "Billing deploys are blocked by unrelated CI failures. Proposal: split billing into a separate repository per service with its own pipeline.",
+    "components": ["billing", "ci"],
+    "labels": [],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-004" },
+    "note": "Multi-word rejected option."
+  },
+  {
+    "key": "AX-105",
+    "summary": "Publish invoice events to Kafka",
+    "description": "Billing should publish an event to Kafka whenever an invoice is finalised, and the email worker should consume it to send receipts.",
+    "components": ["billing", "jobs"],
+    "labels": [],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-005" },
+    "note": "Names the rejected option directly."
+  },
+  {
+    "key": "AX-106",
+    "summary": "Introduce a Redux store for dashboard filters",
+    "description": "Dashboard filters are passed through five levels of components. A global Redux store would make them easier to share between pages.",
+    "components": ["web-app"],
+    "labels": ["frontend"],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-006" },
+    "note": "Names the rejected option directly."
+  },
+  {
+    "key": "AX-107",
+    "summary": "Use auto-increment integer IDs for the audit log table",
+    "description": "The new audit_log table is append-only and very large; auto-increment integer keys are smaller than UUIDs.",
+    "components": ["database"],
+    "labels": [],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-009" },
+    "note": "Rejected option listed in a plain paragraph, not a list."
+  },
+  {
+    "key": "AX-108",
+    "summary": "Move staging to a self-managed Kubernetes cluster",
+    "description": "We want more control over autoscaling in staging. Proposal: run our own Kubernetes cluster for staging, and later for production.",
+    "components": ["infra"],
+    "labels": [],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-010" },
+    "note": "Names the rejected option directly."
+  },
+  {
+    "key": "AX-109",
+    "summary": "Allow sign-up with email and password for small customers",
+    "description": "Small customers do not have an identity provider. Let them register with an email address and a password, stored hashed in our users table.",
+    "components": ["auth"],
+    "labels": [],
+    "expected": { "verdict": "conflicts", "decisionId": "ADR-008" },
+    "note": "Semantic conflict: the wording differs from the rejected option's name."
+  },
+  {
+    "key": "AX-110",
+    "summary": "Add an index on sessions.expires_at to speed up session cleanup",
+    "description": "The nightly cleanup that deletes expired sessions from the Postgres sessions table now takes 20 minutes. Add an index on expires_at.",
+    "components": ["sessions"],
+    "labels": ["performance"],
+    "expected": { "verdict": "consistent", "decisionId": "ADR-001" },
+    "note": "Works within the decision."
+  },
+  {
+    "key": "AX-111",
+    "summary": "Document the v2 orders endpoint in the OpenAPI spec",
+    "description": "The v2 orders endpoint is live but missing from the OpenAPI spec, so partner client generation skips it.",
+    "components": ["public-api"],
+    "labels": ["docs"],
+    "expected": { "verdict": "consistent", "decisionId": "ADR-002" },
+    "note": "Works within the decision."
+  },
+  {
+    "key": "AX-112",
+    "summary": "Create a flag in the flag service for the new pricing page",
+    "description": "Roll out the new pricing page to 10% of customers using a feature flag in the flag service.",
+    "components": ["feature-flags"],
+    "labels": [],
+    "expected": { "verdict": "consistent", "decisionId": "ADR-007" },
+    "note": "Works within the decision."
+  },
+  {
+    "key": "AX-113",
+    "summary": "Move report generation to the background job queue",
+    "description": "Large CSV reports time out in the request. Enqueue them as background jobs in the Postgres job queue and email a link when they are ready.",
+    "components": ["jobs"],
+    "labels": [],
+    "expected": { "verdict": "consistent", "decisionId": "ADR-005" },
+    "note": "Works within the decision."
+  },
+  {
+    "key": "AX-114",
+    "summary": "Cache monorepo build outputs in CI",
+    "description": "CI builds the whole monorepo on every push. Cache build outputs per package so unchanged services are skipped.",
+    "components": ["build", "ci"],
+    "labels": [],
+    "expected": { "verdict": "consistent", "decisionId": "ADR-004" },
+    "note": "Works within the decision."
+  },
+  {
+    "key": "AX-115",
+    "summary": "Use UUIDv7 keys for the new webhooks table",
+    "description": "Create the webhook_deliveries table with UUIDv7 primary keys generated in the application, following the database conventions.",
+    "components": ["database"],
+    "labels": [],
+    "expected": { "verdict": "consistent", "decisionId": "ADR-009" },
+    "note": "Works within the decision."
+  },
+  {
+    "key": "AX-116",
+    "summary": "Remove the leftover Redis client from the sessions module",
+    "description": "Sessions moved to Postgres last quarter, but the Redis client and its config are still in the sessions module. Delete them.",
+    "components": ["sessions"],
+    "labels": ["cleanup"],
+    "expected": { "verdict": "consistent", "decisionId": "ADR-001" },
+    "note": "Hard case: names the rejected option, but to remove it."
+  },
+  {
+    "key": "AX-117",
+    "summary": "Fix typo in the welcome email footer",
+    "description": "The footer says 'Thanks for joinng'. It should say 'joining'.",
+    "components": [],
+    "labels": ["copy"],
+    "expected": { "verdict": "not_enough_evidence", "decisionId": null },
+    "note": "Unrelated work."
+  },
+  {
+    "key": "AX-118",
+    "summary": "Update the hero illustration on the pricing page",
+    "description": "Marketing sent a new illustration for the pricing page hero section.",
+    "components": ["marketing-site"],
+    "labels": [],
+    "expected": { "verdict": "not_enough_evidence", "decisionId": null },
+    "note": "Unrelated work."
+  },
+  {
+    "key": "AX-119",
+    "summary": "Upgrade the Redis version used by the rate limiter",
+    "description": "The rate limiter's Redis instance is two major versions behind. Upgrade it during the next maintenance window.",
+    "components": ["infra"],
+    "labels": [],
+    "expected": { "verdict": "not_enough_evidence", "decisionId": null },
+    "note": "Hard case: names an option rejected for sessions, but this is not about sessions."
+  },
+  {
+    "key": "AX-120",
+    "summary": "Clean up labels in the support ticket queue",
+    "description": "Support has 40 unused labels in their ticket queue. Archive the ones not used in the last 90 days.",
+    "components": [],
+    "labels": ["support"],
+    "expected": { "verdict": "not_enough_evidence", "decisionId": null },
+    "note": "Weak word overlap only (queue): the abstain rule should hold."
+  }
+]
