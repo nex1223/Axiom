@@ -21,7 +21,9 @@ modules:
   rovo:agent:
     - key: axiom-agent
       name: Axiom
-      description: Checks Jira issues and proposals against your team's recorded decisions (ADRs) and shows the decision, its reason, its source and who to ask.
+      description: Checks Jira issues and proposals against your team's recorded
+        decisions (ADRs) and shows the decision, its reason, its source and who
+        to ask.
       prompt: resource:agent-prompt;prompt.txt
       conversationStarters:
         - Check this issue against our decisions
@@ -46,7 +48,8 @@ modules:
           title: Topic
           type: string
           required: true
-          description: "A few words describing the topic, for example 'session storage' or 'public API style'"
+          description: "A few words describing the topic, for example 'session storage' or
+            'public API style'"
 
     - key: check_proposal
       name: Check a proposal
@@ -60,12 +63,14 @@ modules:
           title: Proposal text
           type: string
           required: true
-          description: "The proposal to check. For a Jira issue, its summary and description"
+          description: "The proposal to check. For a Jira issue, its summary and
+            description"
         issueKey:
           title: Jira issue key
           type: string
           required: false
-          description: "The Jira issue the proposal comes from, for example 'AX-101', if there is one"
+          description: "The Jira issue the proposal comes from, for example 'AX-101', if
+            there is one"
 
     - key: save_decision
       name: Save a decision
@@ -128,7 +133,8 @@ modules:
           title: Decision id
           type: string
           required: false
-          description: "Id of the decision the verdict is about, for example 'ADR-001'. Required for conflicts. Leave empty for not_enough_evidence"
+          description: "Id of the decision the verdict is about, for example 'ADR-001'.
+            Required for conflicts. Leave empty for not_enough_evidence"
         reason:
           title: Reason
           type: string
@@ -146,7 +152,6 @@ modules:
       handler: index.saveDecision
     - key: record-verdict
       handler: index.recordVerdict
-
   # NICE #1 (after the MUST path works from the install link): expose the same actions as MCP tools.
   # Needs the app.rovo block below as well (required for rovo:mcp from 5 Jan 2027), and a site
   # admin must switch the tools on per site. Uncomment both blocks together.
@@ -171,20 +176,6 @@ permissions:
     - read:label:confluence # Confluence v2: find the ids of the "adr" / "decision" labels
 
 app:
-  # PLACEHOLDER. `forge register` replaces this with the real app id. Do not invent one.
-  id: ari:cloud:ecosystem::app/REPLACE-ME-RUN-FORGE-REGISTER
+  id: ari:cloud:ecosystem::app/f80f9b8b-676d-48cb-bb60-040688d32ea8
   runtime:
     name: nodejs24.x
-  # Jira is where the panel lives (required); Confluence is where ADR pages live (optional).
-  compatibility:
-    jira:
-      required: true
-    confluence:
-      required: false
-  # rovo:
-  #   tag: axiom
-  #   description: Checks Jira issues and proposals against the team's recorded decisions
-  #   keywords:
-  #     - decisions
-  #     - adr
-  #     - architecture
