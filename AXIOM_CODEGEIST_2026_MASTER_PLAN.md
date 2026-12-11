@@ -1,8 +1,9 @@
 # AXIOM · Codegeist 2026 master plan
 
 Status (11 Dec 2026): **plan approved; app built, deployed (development + production), installed on
-the demo site and working live; installation link created.** Next: second-site install test, video,
-Devpost form.
+the demo site and working live; installation link created; docs done.** The teammate now does the
+second-site install test, the video, the YouTube upload and the Devpost form
+(`docs/TEAMMATE_CHECKLIST.md`). Code side: only small fixes from his test results.
 Order of work (from the playbook): rules sheet → idea scoring → scope and time plan → approval → code.
 
 ---
@@ -217,10 +218,12 @@ Custom UI (UI Kit gives the native Atlassian look for less work).
 ## 6. Open questions and assumptions
 
 - Full rules text and schedule (GAP rows above).
-- Which GitHub account (noreply email) commits use.
-- Solo or team, and hours per day. The plan assumes solo at ~6 h/day; at ~3–4 h/day, NICE 2–5
-  are dropped.
-- Node 24 is installed; Forge CLI support for Node 24 is **unverified** (check at install).
+- Resolved: commits use the repo owner's GitHub noreply email.
+- Resolved: a two-person team. The teammate tests, records, uploads and submits on Devpost. Rules:
+  whoever enters the submission is the team's "Representative"; a prize is sent to the
+  Representative, who allocates it "as the Representative deems appropriate". Agree the split
+  first. NICE items are dropped.
+- Resolved: Node 24.22.3 runs the Forge CLI 16.1.0.
 - Forge module details (`rovo:agent`, `rovo:action`, `rovo:mcp`, TWG API) come from search results
   pointing at developer.atlassian.com; the Day 2 spike confirms them.
   TWG API is in preview and needs org-admin to install (judges are admins of their test sites;

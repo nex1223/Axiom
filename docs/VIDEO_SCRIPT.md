@@ -23,6 +23,8 @@ recording: judges hear many submissions, and scripted AI wording starts to sound
 - A terminal in the project folder with `npm test` and `npm run eval` ready. Set the prompt so it
   does **not** show your user name or machine path (for example `PS1='$ '` in Git Bash, or
   `function prompt { '> ' }` in PowerShell).
+- No Node.js on the recording computer? Skip the terminal: show the README's "Run it locally and
+  tests" and evaluation sections on GitHub instead (same numbers).
 - The architecture diagram from the README rendered on GitHub (or as an image), and `manifest.yml`
   open in an editor at the `modules:` section.
 

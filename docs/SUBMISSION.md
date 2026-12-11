@@ -25,9 +25,9 @@ A Forge app for Jira that checks each work item against your team's recorded dec
 
 | Field | Value |
 |---|---|
-| Installation link | TODO: paste the production installation link (Jira, "sharing with anyone") from the developer console. Do not put it in the repo. |
+| Installation link | The production installation link (Jira, "sharing with anyone"): copy it from `docs/TEAMMATE_CHECKLIST.md` or section 5 of `AXIOM_CODEGEIST_2026_MASTER_PLAN.md`. |
 | Video demo link | TODO: public YouTube URL (under 5 minutes) |
-| Code repository | TODO: public repo URL |
+| Code repository | https://github.com/nex1223/Axiom |
 | Privacy policy | https://gist.github.com/nex1223/b4457db5c2594c95768acb7ce852644c#file-privacy-md |
 | Terms of service | https://gist.github.com/nex1223/b4457db5c2594c95768acb7ce852644c#file-terms-md |
 
@@ -183,7 +183,7 @@ atlassian-forge, forge-ui-kit, rovo, jira, jira-rest-api, forge-kvs, javascript,
 
 ## Testing instructions for judges
 
-Paste this into the testing instructions field (replace the TODO with the full repo URL):
+Paste this into the testing instructions field:
 
 > No account from us is needed. You need a site with Jira and Rovo where you are an admin (the
 > judges' demo sites include Rovo).
@@ -202,7 +202,7 @@ Paste this into the testing instructions field (replace the TODO with the full r
 > 5. Click **Refresh** on the panel to see the agent's verdict.
 >
 > More inputs with expected results, and troubleshooting:
-> TODO-repo-url/blob/main/docs/INSTALL.md
+> https://github.com/nex1223/Axiom/blob/main/docs/INSTALL.md
 
 ## AI tools disclosure (if the form asks)
 

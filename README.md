@@ -80,7 +80,7 @@ decisions specifically.
 | Real audience | Engineering teams that record architecture decisions (ADRs) and plan their work in Jira | [The problem](#the-problem) |
 | Real problem | Settled decisions get re-argued; rejected options come back in new tickets. Developers name finding information as a top time-waster (sourced above). | [The problem](#the-problem), video 0:00-0:20 |
 | Specific case | "Move session storage to Redis" is caught against "ADR-001: Sessions stay in Postgres", with the reason and the owner to ask, before any code is written | [docs/INSTALL.md](docs/INSTALL.md) step 3 |
-| Evidence of impact | TODO: no user data yet. A pilot with a real team's ADRs is the next step. | [What's next](#whats-next) |
+| Evidence of impact | None yet: no user data. A pilot with a real team's ADRs is the next step. | [What's next](#whats-next) |
 
 ### Innovation/Idea
 
@@ -90,7 +90,7 @@ decisions specifically.
 |---|---|---|
 | Creative | Not a summariser or a Q&A bot: it **checks new work against past decisions**, and treats the options a team rejected as first-class data (the strongest signal is "this work item names an option the team rejected") | `src/core/findRelatedDecisions.js`, video 0:50 |
 | Different from existing concepts | Two labelled answers: an instant no-AI check that always works, and a Rovo verdict that can overrule it. Both may answer "not enough evidence" instead of guessing. | `src/core/preliminaryVerdict.js`, `src/agent/prompt.txt`, video 2:00-2:20 |
-| Novelty check | TODO: we have not yet searched the Atlassian Marketplace systematically for similar apps | - |
+| Novelty check | Two web searches of the Atlassian Marketplace (11 Dec 2026) found apps that *record* decisions in Jira or Confluence (for example Decision Log for Confluence, Simple Decision Log for Jira, Teamcision, ConDec) and Confluence's own decision macro. We found none that *checks new work items* against recorded decisions. This is from search results, not a review of every listing. | - |
 
 ### Presentation
 
@@ -187,7 +187,7 @@ troubleshooting are in **[docs/INSTALL.md](docs/INSTALL.md)**.
 The logic, tests, evaluation and lint run with Node.js alone, with no Atlassian account:
 
 ```bash
-git clone TODO-repo-url && cd axiom-codegeist
+git clone https://github.com/nex1223/Axiom.git && cd Axiom
 npm install
 npm test        # 51 tests
 npm run eval    # baseline verdicts on 20 sample issues
@@ -209,7 +209,7 @@ Results on 11 Dec 2026 (Node 24.22.3):
   | **Total** | **17/20** |
   | Retrieval: expected decision ranked first | 16/16 |
   | Retrieval: expected decision in top 3 | 16/16 |
-  | Rovo agent on the same 20 cases | TODO: not yet measured (needs manual runs in Rovo chat) |
+  | Rovo agent on the same 20 cases | Not yet measured (needs manual runs in Rovo chat) |
 
   The three misses are hard cases we wrote on purpose, and the gap the Rovo agent is for:
   - **AX-109** "Allow sign-up with email and password": conflicts with ADR-008, but the work item
@@ -288,9 +288,9 @@ CLI, which needs Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`, then run `forge lo
 
 ## Team
 
-- TODO: name, role, link
+- A two-person team. Names and roles are on our Devpost page.
 
 ## License
 
-TODO: choose a license and add a `LICENSE` file. Until then the code is all rights reserved
-(`package.json` says `UNLICENSED`). Third-party packages keep their own licences.
+All rights reserved (`package.json` says `UNLICENSED`). The code is shared so judges can review
+it. Third-party packages keep their own licences.

@@ -15,7 +15,7 @@ modules:
         function: panel-resolver
       render: native
       title: Axiom decisions
-      # TODO: replace with our own icon (a resource path) before the video.
+      # Sample panel icon from the Forge docs. Kept: changing it needs a production deploy.
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
   rovo:agent:
