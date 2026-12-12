@@ -90,7 +90,7 @@ decisions specifically.
 |---|---|---|
 | Creative | Not a summariser or a Q&A bot: it **checks new work against past decisions**, and treats the options a team rejected as first-class data (the strongest signal is "this work item names an option the team rejected") | `src/core/findRelatedDecisions.js`, video 0:50 |
 | Different from existing concepts | Two labelled answers: an instant no-AI check that always works, and a Rovo verdict that can overrule it. Both may answer "not enough evidence" instead of guessing. | `src/core/preliminaryVerdict.js`, `src/agent/prompt.txt`, video 2:00-2:20 |
-| Novelty check | Two web searches of the Atlassian Marketplace (11 Dec 2026) found apps that *record* decisions in Jira or Confluence (for example Decision Log for Confluence, Simple Decision Log for Jira, Teamcision, ConDec) and Confluence's own decision macro. We found none that *checks new work items* against recorded decisions. This is from search results, not a review of every listing. | - |
+| Novelty check | Marketplace apps that *record* decisions exist (for example Decision Log for Confluence, Simple Decision Log for Jira, Teamcision), and other Codegeist 2026 entries also check work against team decisions. What we add: a no-AI first answer with a published score, and a stated "not enough evidence" result. | - |
 
 ### Presentation
 

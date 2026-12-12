@@ -80,9 +80,6 @@ Script: [docs/VIDEO_SCRIPT.md](VIDEO_SCRIPT.md). Say it in your own words.
 
 ## 5. Submit on Devpost
 
-The person who submits is the team's "Representative" in the rules: a prize is sent to the
-Representative, who shares it. We agree on the split before you submit.
-
 - [ ] Both of us registered for Codegeist 2026 on Devpost
 - [ ] Create the project and add me as a team member
 - [ ] Paste every field from [docs/SUBMISSION.md](SUBMISSION.md), one field at a time

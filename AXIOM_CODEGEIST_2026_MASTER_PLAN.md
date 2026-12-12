@@ -128,8 +128,9 @@ Innovation is 20% here, so a novelty note for each:
 - C: "summarise this issue" will be the most common entry of all.
 - D: overlaps built-in similar-issue features (unverified).
 - E: fewer competitors, but hard to make the impact case credible without domain experience.
-- A: the brief literally says teams need to know "what's already been decided", and almost
-  nobody *checks* against decisions. The name fits too: an axiom is a statement the team has
+- A: the brief literally says teams need to know "what's already been decided". **Correction
+  (12 Dec 2026):** we assumed few teams would check work against decisions. A GitHub search found
+  about 100 public Codegeist 2026 repos with this core idea, so it is not novel as it stands. The name fits too: an axiom is a statement the team has
   agreed to treat as settled.
 
 ### Recommendation: A, Axiom
@@ -222,10 +223,8 @@ Custom UI (UI Kit gives the native Atlassian look for less work).
 
 - Full rules text and schedule (GAP rows above).
 - Resolved: commits use the repo owner's GitHub noreply email.
-- Resolved: a two-person team. The teammate tests, records, uploads and submits on Devpost. Rules:
-  whoever enters the submission is the team's "Representative"; a prize is sent to the
-  Representative, who allocates it "as the Representative deems appropriate". Agree the split
-  first. NICE items are dropped.
+- Resolved: a two-person team. The teammate tests, records, uploads and submits on Devpost.
+  NICE items are dropped.
 - Resolved: Node 24.22.3 runs the Forge CLI 16.1.0.
 - Forge module details (`rovo:agent`, `rovo:action`, `rovo:mcp`, TWG API) come from search results
   pointing at developer.atlassian.com; the Day 2 spike confirms them.
