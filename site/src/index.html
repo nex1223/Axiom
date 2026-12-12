@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axiom decision space</title>
+<meta name="claude:search" content="An interactive page for Axiom, a Jira app that checks new work items against a team's recorded architecture decisions. Type a work item and a 3D model of ten sample decisions shows which ones it touches and whether it conflicts, with the evidence, the rule that fired and who to ask. It also scores the engine on twenty sample work items. A product demo and interactive explainer, drawn like an architectural model on an aluminium plan.">
+<meta name="description" content="Axiom checks Jira work items against your team's recorded decisions. Try its matching engine on ten sample decisions, in your browser.">
+<link rel="preload" href="./fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./styles.css">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="modulepreload" href="./main.js">
+</head>
+<body>
+<a class="skip" href="#summary">Skip to the work item</a>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Axiom, back to the top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5" fill="currentColor"/><path d="M6.75 18 L12 5.75 L17.25 18 M8.9 13.25 H15.1" fill="none" stroke="var(--bg)" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Axiom</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#evidence">Evidence</a>
+    <a href="#how">How it works</a>
+    <a href="#eval">Evaluation</a>
+    <a href="#hood">Under the hood</a>
+  </nav>
+  <a class="install" href="https://github.com/nex1223/Axiom/blob/main/docs/INSTALL.md" data-cursor-label="Open guide">Install in Jira <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 L9 3 M4 3 H9 V8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+</header>
+
+<main id="top">
+  <section class="bench" aria-labelledby="h1">
+    <div class="intro">
+      <h1 id="h1">Check new work against settled decisions.</h1>
+      <p class="lede">Axiom is a Forge app for Jira. It reads your team's architecture decision records and flags the work item that brings back an option the team already rejected, with the reason, the source and who to ask.</p>
+    </div>
+
+    <div class="controls">
+      <form id="composer" class="composer" autocomplete="off">
+        <label for="summary">Work item summary</label>
+        <div class="field">
+          <input type="text" id="summary" name="summary" value="{{v.summary}}" placeholder="Describe a change, for example: move sessions to Redis" maxlength="300" spellcheck="false">
+          <button type="submit" id="run" class="run" data-cursor="magnetic">Check <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8 H13 M9 4 L13 8 L9 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        </div>
+        <details class="more" id="more">
+          <summary>Description, components and labels: <b id="more-sum">{{v.more}}</b></summary>
+          <div class="more-body">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" maxlength="2000">{{v.description}}</textarea>
+            <div class="pair">
+              <div><label for="components">Components</label><input type="text" id="components" name="components" value="{{v.components}}" placeholder="sessions, auth"></div>
+              <div><label for="labels">Labels</label><input type="text" id="labels" name="labels" value="{{v.labels}}" placeholder="performance"></div>
+            </div>
+          </div>
+        </details>
+      </form>
+
+      <div class="samples">
+        <div class="samples-head">
+          <p class="lab-s" id="samples-label">Sample work items</p>
+          <label for="all-samples" class="sr-only">All 20 sample work items</label>
+          <select id="all-samples"><!-- @options --></select>
+        </div>
+        <div class="chips" role="group" aria-labelledby="samples-label"><!-- @chips --></div>
+      </div>
+
+      <section class="readout" id="readout" aria-labelledby="vword"><!-- @readout --></section>
+      <p class="note">This page runs Axiom's matching engine in your browser on ten fictional sample decisions. No AI in this step: in Jira, Ask Axiom adds the Rovo agent's judgement.</p>
+    </div>
+
+    <div class="stage" id="stage" data-cursor="stage" tabindex="0" role="group" aria-roledescription="3D model" aria-label="Decision model: the work item at the centre, the recorded decisions around it" aria-describedby="stage-help">
+      <div class="plan" id="plan"><!-- @plan --></div>
+      <canvas class="gl" id="gl" aria-hidden="true"></canvas>
+      <div class="tags pending" id="tags"><!-- @tags --></div>
+      <div class="stage-meta">
+        <div class="cap"><p id="stage-cap" aria-hidden="true"><!-- @cap --></p><p>{{count.decisions}} recorded decisions: {{count.statuses}}</p></div>
+        <span id="stage-state">Drag to turn</span>
+      </div>
+      <p class="stage-hint" id="stage-help">Each block rises by its topic score; the collar marks {{min.score}}, the bar for consistent. Lit pebbles are rejected options the work item names.</p>
+    </div>
+  </section>
+  <p class="sr-only" id="announce" aria-live="polite"></p>
+
+  <section class="band" id="evidence" aria-labelledby="ev-h">
+    <div class="band-head">
+      <h2 id="ev-h">Every match is explained</h2>
+      <p>Up to five decisions closest to this work item, ranked by score: the same matches the Jira panel lists under each decision. Bars show the topic score, without the rejected option's own name. A conflict needs {{min.conflict}} or more and a named rejected option; consistent needs {{min.score}} or more.</p>
+    </div>
+    <ol class="cands" id="cands"><!-- @cands --></ol>
+  </section>
+
+  <section class="band how" id="how" aria-labelledby="how-h">
+    <div class="band-head">
+      <h2 id="how-h">Three steps run without AI, then Rovo judges</h2>
+      <p>The first three steps run on this page, in your browser, from the same files the app runs on Forge. The last two need Jira and Rovo.</p>
+    </div>
+    <ol class="steps">
+      <li class="step here"><span class="where">Runs on this page</span><h3>Capture</h3><p>A decision page becomes a record: statement, reason, rejected options, components, owner, status and source.</p><code>parseDecisionPage</code></li>
+      <li class="step here"><span class="where">Runs on this page</span><h3>Find</h3><p>Each decision is scored against the work item: +{{w.keyword}} per shared word, +{{w.component}} per component, +{{w.label}} per label, +{{w.rejectedOption}} when it names a rejected option.</p><code>findRelatedDecisions</code></li>
+      <li class="step here"><span class="where">Runs on this page</span><h3>Decide</h3><p>Conflicts needs an accepted decision whose rejected option is named, on the same topic. Consistent needs topic score {{min.score}}. Anything weaker: not enough evidence.</p><code>preliminaryVerdict</code></li>
+      <li class="step"><span class="where">In Jira, with Rovo</span><h3>Judge</h3><p>Ask Axiom opens the Rovo agent. It reads the candidates and judges meaning rather than shared words, so it can overrule the step before.</p><code>rovo:agent · check_proposal</code></li>
+      <li class="step"><span class="where">In Jira</span><h3>Record</h3><p>The agent's verdict is checked before it is stored: declared inputs only, the issue key from the platform, known decision ids only.</p><code>record_verdict · validateVerdict</code></li>
+    </ol>
+  </section>
+
+  <section class="band" id="eval" aria-labelledby="eval-h">
+    <div class="band-head">
+      <h2 id="eval-h"><!-- @eval-title --></h2>
+      <p>Twenty sample work items, each with the verdict a careful reviewer would give, checked just now in your browser. The misses are the hard cases the Rovo agent is for.</p>
+    </div>
+    <div class="figs">
+      <p class="fig"><b id="fig-verdicts"><!-- @eval-verdicts --></b><span>verdicts right with word matching alone</span></p>
+      <p class="fig"><b id="fig-top1"><!-- @eval-top1 --></b><span>times the expected decision ranked first</span></p>
+      <p class="fig pending"><b>Not yet</b><span>measured: the Rovo agent on the same 20 cases</span></p>
+    </div>
+    <ul class="classes" id="classes" aria-label="Verdicts right, by expected verdict"><!-- @eval-classes --></ul>
+    <h3 class="misses-head">The three misses, and why</h3>
+    <ul class="misses" id="misses"><!-- @eval-misses --></ul>
+    <p class="eval-foot">Same cases and scoring as <code>npm run eval</code> in the repository (<code>scripts/eval.js</code>).</p>
+  </section>
+
+  <section class="band" id="hood" aria-labelledby="hood-h">
+    <div class="band-head">
+      <h2 id="hood-h">Built on Forge, with Rovo as the only AI</h2>
+      <p>Axiom runs inside Atlassian: no external service, no Forge LLM, and no data leaves your site.</p>
+    </div>
+    <div class="hood-grid">
+      <ul class="mods">
+        <li><code>jira:issuePanel</code><p>The Axiom decisions panel on every work item, built with UI Kit so it looks and behaves like Jira.</p></li>
+        <li><code>rovo:agent</code><p>Axiom in Rovo chat. Its prompt treats page and issue text as data, never as instructions.</p></li>
+        <li><code>action</code><p>find_decisions, check_proposal, save_decision and record_verdict: everything the agent can do.</p></li>
+        <li><code>Forge Key-Value Store</code><p>Decisions and verdicts, stored on your site.</p></li>
+        <li><code>Confluence REST API v2</code><p>Imports pages labelled adr or decision. Not yet verified on a Jira-only install.</p></li>
+      </ul>
+      <div class="guards">
+        <h3>What keeps it honest</h3>
+        <ul>
+          <li>Every write the agent makes is validated in <code>src/core/validate.js</code>.</li>
+          <li>The issue key comes from the platform context, never from model output.</li>
+          <li>Decision ids the model invents are refused.</li>
+          <li>Unit tests and the 20-case evaluation run with Node alone, without an Atlassian account.</li>
+          <li><a href="https://github.com/nex1223/Axiom" data-cursor-label="Open">Read the code on GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Axiom, a Forge app for Jira. The decisions on this page are fictional; owners are roles.</p>
+  <nav aria-label="Links">
+    <a href="https://github.com/nex1223/Axiom/blob/main/docs/INSTALL.md">Install guide</a>
+    <a href="https://github.com/nex1223/Axiom">Repository</a>
+    <a href="https://gist.github.com/nex1223/b4457db5c2594c95768acb7ce852644c#file-privacy-md">Privacy policy</a>
+    <a href="https://gist.github.com/nex1223/b4457db5c2594c95768acb7ce852644c#file-terms-md">Terms of service</a>
+  </nav>
+</footer>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

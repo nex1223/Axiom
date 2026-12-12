@@ -1,0 +1,18 @@
+{
+  "name": "axiom-decision-space",
+  "version": "0.1.0",
+  "description": "Decision Space: a web page that runs Axiom's matching engine (src/core) on the sample decisions in the browser, with a 3D decision model.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "test": "node --test \"checks/*.mjs\""
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "geist": "1.10.0",
+    "three": "0.187.0"
+  }
+}
